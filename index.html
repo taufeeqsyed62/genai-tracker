@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>6-Day Data &amp; AI Sprint · Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0e16;
+    --surface:#141826;
+    --surface-2:#1b2133;
+    --surface-3:#232b40;
+    --border:#2a3350;
+    --text:#e8ebf4;
+    --muted:#8b95b3;
+    --faint:#5c6688;
+    --peri:#8b93ff;        /* signature primary */
+    --peri-soft:#5a63d6;
+    --apricot:#ffb454;     /* signature secondary */
+    --apricot-soft:#e8983a;
+    --good:#4fd6a8;
+    --radius:16px;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --display:'Space Grotesk',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(139,147,255,.10), transparent 60%),
+      radial-gradient(900px 500px at 5% 0%, rgba(255,180,84,.06), transparent 55%),
+      var(--bg);
+    color:var(--text);font-family:var(--body);
+    -webkit-font-smoothing:antialiased;line-height:1.5;
+  }
+  a{color:var(--peri);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* ---------- Header ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(12,14,22,.82);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--border);
+  }
+  .head-inner{display:flex;align-items:center;gap:24px;padding:16px 20px;max-width:1120px;margin:0 auto;flex-wrap:wrap}
+  .brand{flex:1;min-width:240px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--apricot)}
+  .brand h1{font-family:var(--display);font-weight:700;font-size:clamp(20px,3vw,28px);margin:2px 0 0;letter-spacing:-.02em}
+  .brand p{margin:4px 0 0;color:var(--muted);font-size:13px;max-width:52ch}
+
+  .ring-block{display:flex;align-items:center;gap:14px}
+  .ring{position:relative;width:76px;height:76px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:var(--mono)}
+  .ring .val b{font-size:19px;font-weight:600;color:var(--text);line-height:1}
+  .ring .val span{font-size:9px;color:var(--faint);letter-spacing:.12em;margin-top:2px}
+  .head-stats{display:flex;gap:18px;font-family:var(--mono)}
+  .stat b{display:block;font-size:18px;color:var(--peri)}
+  .stat span{font-size:10px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase}
+  .btn-reset{font-family:var(--mono);font-size:11px;color:var(--muted);background:transparent;border:1px solid var(--border);
+    padding:8px 12px;border-radius:9px;cursor:pointer;transition:.15s}
+  .btn-reset:hover{border-color:var(--apricot);color:var(--apricot)}
+
+  /* ---------- Tabs ---------- */
+  nav.tabs{display:flex;gap:4px;padding:0 20px;max-width:1120px;margin:0 auto;overflow-x:auto}
+  .tab{font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;color:var(--muted);background:none;border:none;
+    padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:.15s}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--text);border-bottom-color:var(--peri)}
+
+  main{padding:28px 0 80px}
+  .panel{display:none}
+  .panel.active{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .note{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--apricot);
+    border-radius:12px;padding:14px 16px;color:var(--muted);font-size:13px;margin-bottom:26px}
+  .note b{color:var(--text)}
+
+  /* ---------- Day cards ---------- */
+  .day{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:18px;overflow:hidden}
+  .day-head{display:flex;align-items:center;gap:18px;padding:18px 20px;cursor:pointer;user-select:none}
+  .day-num{font-family:var(--display);font-weight:700;font-size:34px;line-height:1;color:var(--surface-3);
+    -webkit-text-stroke:1px var(--peri-soft);letter-spacing:-.03em;flex:none;width:58px}
+  .day-meta{flex:1;min-width:0}
+  .day-theme{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--apricot)}
+  .day-title{font-family:var(--display);font-weight:600;font-size:18px;margin-top:3px}
+  .day-title .plus{color:var(--faint);font-weight:400;margin:0 8px}
+  .day-right{display:flex;align-items:center;gap:14px;flex:none}
+  .day-ring{position:relative;width:44px;height:44px}
+  .day-ring svg{transform:rotate(-90deg)}
+  .day-ring .p{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .chev{color:var(--faint);transition:.25s;font-size:13px}
+  .day.open .chev{transform:rotate(90deg)}
+
+  .day-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .day.open .day-body{max-height:4000px}
+  .day-body-inner{padding:0 20px 22px;border-top:1px solid var(--border)}
+
+  .mod{margin-top:20px}
+  .mod-name{font-family:var(--display);font-weight:600;font-size:14.5px;color:var(--peri);display:flex;align-items:center;gap:8px}
+  .mod-name::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--peri);display:inline-block}
+  .topics{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px}
+  .chk{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:9px;cursor:pointer;transition:.12s}
+  .chk:hover{background:var(--surface-2)}
+  .chk input{appearance:none;-webkit-appearance:none;width:17px;height:17px;flex:none;margin-top:1px;border:1.5px solid var(--border);
+    border-radius:5px;cursor:pointer;position:relative;transition:.15s;background:var(--surface-2)}
+  .chk input:checked{background:var(--peri);border-color:var(--peri)}
+  .chk input:checked::after{content:"";position:absolute;left:5px;top:1.5px;width:4px;height:8px;border:solid #0c0e16;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .chk span{font-size:13px;color:var(--muted);transition:.12s}
+  .chk input:checked + span{color:var(--faint);text-decoration:line-through}
+  .chk:focus-within input{outline:2px solid var(--peri-soft);outline-offset:2px}
+
+  .proj-wrap{margin-top:22px}
+  .proj-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--apricot);margin-bottom:10px}
+  .projects{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .proj{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;gap:12px;transition:.15s}
+  .proj:hover{border-color:var(--apricot-soft)}
+  .proj input{appearance:none;-webkit-appearance:none;width:20px;height:20px;flex:none;margin-top:1px;border:1.5px solid var(--apricot-soft);
+    border-radius:6px;cursor:pointer;position:relative;background:transparent;transition:.15s}
+  .proj input:checked{background:var(--apricot);border-color:var(--apricot)}
+  .proj input:checked::after{content:"";position:absolute;left:6px;top:2px;width:4px;height:9px;border:solid #0c0e16;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .proj .pt{font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--text)}
+  .proj .pd{font-size:12px;color:var(--muted);margin-top:3px}
+  .proj.done .pt{color:var(--faint)}
+
+  /* ---------- Courses ---------- */
+  .course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+  .course{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px}
+  .course h3{font-family:var(--display);font-weight:600;font-size:15px;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+  .course .cd{font-size:11.5px;color:var(--faint);font-family:var(--mono);letter-spacing:.02em}
+  .course .row{display:flex;gap:8px;margin-top:12px}
+  .pill{flex:1;display:block;padding:10px 12px;border-radius:10px;font-size:12.5px;transition:.15s;border:1px solid var(--border)}
+  .pill .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:3px}
+  .pill.free{background:rgba(79,214,168,.07)} .pill.free .k{color:var(--good)} .pill.free:hover{border-color:var(--good);text-decoration:none}
+  .pill.paid{background:rgba(255,180,84,.07)} .pill.paid .k{color:var(--apricot)} .pill.paid:hover{border-color:var(--apricot);text-decoration:none}
+  .pill .t{color:var(--text);font-weight:500;display:block}
+  .pill .a{color:var(--muted);font-size:11px}
+
+  /* ---------- Hackathons ---------- */
+  .hk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:30px}
+  .hk{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;transition:.15s}
+  .hk:hover{border-color:var(--peri-soft)}
+  .hk h3{font-family:var(--display);font-weight:600;font-size:15px;margin:0}
+  .hk .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--apricot);margin-top:4px}
+  .hk p{font-size:12.5px;color:var(--muted);margin:10px 0 12px;flex:1}
+  .hk a{font-family:var(--mono);font-size:12px;margin-top:auto}
+  .sec-title{font-family:var(--display);font-weight:600;font-size:17px;margin:6px 0 14px;display:flex;align-items:center;gap:10px}
+  .sec-title::before{content:"";width:22px;height:2px;background:var(--apricot);display:inline-block}
+  .ready{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px}
+  .ready .topics{margin-top:4px}
+  .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
+  .idea{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:14px}
+  .idea b{font-family:var(--display);font-size:13.5px;color:var(--text)}
+  .idea span{display:block;font-size:12px;color:var(--muted);margin-top:4px}
+
+  footer{max-width:1120px;margin:0 auto;padding:0 20px 40px;color:var(--faint);font-size:11.5px;font-family:var(--mono);text-align:center}
+
+  @media(max-width:640px){
+    .projects{grid-template-columns:1fr}
+    .head-stats{display:none}
+    .day-num{font-size:26px;width:44px}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="brand">
+      <div class="eyebrow">Intensive Orientation Sprint</div>
+      <h1>6-Day Data &amp; AI Sprint</h1>
+      <p>Python to MLOps in six focused days — foundations, not mastery, plus 12 portfolio projects. Progress saves automatically in your browser.</p>
+    </div>
+    <div class="ring-block">
+      <div class="head-stats">
+        <div class="stat"><b id="statTopics">0</b><span>Topics</span></div>
+        <div class="stat"><b id="statProjects">0</b><span>Projects</span></div>
+      </div>
+      <div class="ring">
+        <svg width="76" height="76">
+          <circle cx="38" cy="38" r="32" stroke="var(--surface-3)" stroke-width="7" fill="none"/>
+          <circle id="mainRing" cx="38" cy="38" r="32" stroke="url(#grad)" stroke-width="7" fill="none"
+            stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201"/>
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="var(--peri)"/><stop offset="100%" stop-color="var(--apricot)"/>
+          </linearGradient></defs>
+        </svg>
+        <div class="val"><b id="mainPct">0%</b><span>DONE</span></div>
+      </div>
+      <button class="btn-reset" id="resetBtn" title="Clear all progress">Reset</button>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="roadmap">01 · Roadmap</button>
+    <button class="tab" data-tab="courses">02 · Courses</button>
+    <button class="tab" data-tab="hackathons">03 · Hackathons</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <!-- ROADMAP -->
+  <section class="panel active" id="roadmap">
+    <div class="note">
+      <b>How to use this:</b> Each day pairs two modules (~8–10 hrs). Watch/read in the morning, then spend the afternoon
+      on the two projects — that is where skills actually stick. Check topics off as you go; your % updates live.
+      Six days gets you fluent enough to build and to keep learning on your own; loop back to weak spots afterward.
+    </div>
+    <div id="days"></div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="panel" id="courses">
+    <div class="note">
+      Every module has a <b style="color:var(--good)">free</b> path and a <b style="color:var(--apricot)">Udemy</b> path — pick one and commit rather than collecting tabs.
+      Udemy prices swing constantly (list price vs. the near-permanent ~₹500 sales), so never pay full price; wait a day for a discount if needed.
+      The free tracks (Kaggle Learn, freeCodeCamp, Microsoft Learn, DeepLearning.AI, fast.ai) genuinely cover everything in this sprint.
+    </div>
+    <div class="course-grid" id="courseGrid"></div>
+  </section>
+
+  <!-- HACKATHONS -->
+  <section class="panel" id="hackathons">
+    <div class="note">
+      A sprint like this is fuel — a hackathon is where you burn it. Ship one small thing publicly within two weeks of finishing.
+      Below are the platforms that actually run beginner-friendly, mostly-online events (with India-focused ones flagged).
+    </div>
+    <h2 class="sec-title">Where to compete</h2>
+    <div class="hk-grid" id="hkGrid"></div>
+
+    <h2 class="sec-title">Hackathon readiness checklist</h2>
+    <div class="ready">
+      <ul class="topics" id="hkReady"></ul>
+    </div>
+
+    <h2 class="sec-title" style="margin-top:30px">Capstone ideas that use this whole stack</h2>
+    <div class="ideas" id="hkIdeas"></div>
+  </section>
+</main>
+
+<footer>Local-first tracker · progress stored in your browser · nothing leaves this device</footer>
+
+<script>
+/* ---------------- DATA ---------------- */
+const DAYS = [
+  {
+    theme:"Programming Foundations",
+    modules:[
+      {name:"Python Powerhouse", topics:[
+        "Setup, variables, data types","Strings &amp; I/O, type conversion","Operators &amp; control flow (if/loops)",
+        "Functions, parameters, scope","Lists, tuples, sets, dicts","Lambda, map/filter, comprehensions",
+        "Generators &amp; decorators","Exception handling &amp; file I/O","OOP: classes, objects, constructors","Instance vs class attributes/methods"]},
+      {name:"NumPy Ninjas", topics:[
+        "Array creation, dtypes, shape","Indexing &amp; slicing","Vectorized ops &amp; broadcasting"]}
+    ],
+    projects:[
+      {t:"CLI Expense Tracker", d:"Command-line money manager using functions, dicts, OOP classes, and CSV file read/write."},
+      {t:"NumPy Image Filter", d:"Load an image as an array; apply grayscale, brightness, and blur via slicing + broadcasting."}
+    ]
+  },
+  {
+    theme:"Data Wrangling &amp; Statistics",
+    modules:[
+      {name:"Pandas Playground", topics:[
+        "Series &amp; DataFrame basics","Data cleaning (missing, dupes, types)","Selection &amp; filtering (loc/iloc)",
+        "Sorting &amp; basic statistics","GroupBy &amp; aggregations","Merge, join &amp; concat","Working with time series"]},
+      {name:"Stats that Matters", topics:[
+        "Visualizing data (tables, charts)","Central tendency &amp; spread","Variance, std, normal dist, z-score",
+        "Probability &amp; conditional prob.","Bayes' theorem","Hypothesis testing core"]}
+    ],
+    projects:[
+      {t:"Messy Dataset EDA", d:"Clean a real dataset (Titanic/Netflix) end-to-end, then answer 5 questions with groupby + merge."},
+      {t:"Stats Report + A/B Test", d:"Compute descriptive stats, plot distributions, run one hypothesis test, write conclusions."}
+    ]
+  },
+  {
+    theme:"Visualization &amp; Databases",
+    modules:[
+      {name:"Data Visualization (Matplotlib/Seaborn)", topics:[
+        "Relational plots","Categorical plots","Distribution plots","Regression &amp; mixed plots","Matrix &amp; styling plots"]},
+      {name:"SQL", topics:[
+        "SELECT &amp; data retrieval","CRUD &amp; schema definition","Aggregation, grouping, joins",
+        "Advanced queries &amp; subqueries","Stored procedures &amp; automation"]}
+    ],
+    projects:[
+      {t:"Storytelling Dashboard", d:"Build a multi-plot Seaborn narrative (relational + categorical + distribution + heatmap) from one dataset."},
+      {t:"SQL Analytics on a DB", d:"Design a small schema, load data, answer questions with joins, a subquery, and a stored procedure."}
+    ]
+  },
+  {
+    theme:"Business Intelligence &amp; Reporting",
+    modules:[
+      {name:"Excel Intelligence", topics:[
+        "Fundamentals &amp; cell management","Advanced formulas &amp; functions","Data organization &amp; analysis tools",
+        "Charting &amp; visualization","Pivot tables","Power Query, Power Pivot, DAX","Automation, AI &amp; integration"]},
+      {name:"Power BI Prodigy", topics:[
+        "Ecosystem &amp; connecting sources","Power Query (M, transforms)","Data modeling &amp; DAX essentials",
+        "Visualization &amp; advanced analytics","Management, security (RLS) &amp; Fabric"]}
+    ],
+    projects:[
+      {t:"Excel Sales Dashboard", d:"Clean with Power Query, then build pivot tables, charts, and a few DAX measures on sales data."},
+      {t:"Power BI Executive Report", d:"Model a star schema, add DAX time-intelligence measures, add slicers + drill-through + RLS."}
+    ]
+  },
+  {
+    theme:"Machine Learning &amp; Deep Learning",
+    modules:[
+      {name:"Machine Learning Unleashed", topics:[
+        "ML overview &amp; standard workflow","Regression + metrics (MSE, R²)","Classification: logistic, KNN",
+        "Trees, Random Forest, SVM, Naive Bayes","Classification metrics &amp; ROC-AUC","Clustering (K-Means, hierarchical)",
+        "PCA / dimensionality reduction","Cross-validation &amp; tuning, bias-variance"]},
+      {name:"Deep Learning Demystified", topics:[
+        "Perceptron, activations, backprop","Building NNs (TensorFlow/Keras)","Training &amp; optimization (SGD, Adam)",
+        "CNNs (image classification)","RNNs (LSTM/GRU, time series)","Overfitting fixes (dropout, regularization)","Transfer learning (VGG16/ResNet)"]}
+    ],
+    projects:[
+      {t:"End-to-End ML Predictor", d:"Full pipeline: clean → train multiple models → tune → evaluate with confusion matrix + ROC-AUC."},
+      {t:"Image Classifier (CNN)", d:"Train a CNN, or fine-tune a pretrained ResNet/VGG16 on a small image dataset; report accuracy."}
+    ]
+  },
+  {
+    theme:"Generative AI &amp; MLOps",
+    modules:[
+      {name:"Generative AI Revolution", topics:[
+        "GenAI intro; LLMs vs diffusion","LLM architecture &amp; limitations","LangChain / LangGraph fundamentals",
+        "AI agents (LLM + tools + memory)","Vector databases &amp; similarity search","RAG (retrieval-augmented generation)",
+        "Multi-agent systems","Building a GenAI app (Streamlit)"]},
+      {name:"MLOps &amp; Deployment", topics:[
+        "MLOps foundations &amp; Git versioning","Experiment tracking (MLflow, DVC)","CI for ML + data/model validation",
+        "Serving &amp; containerization (Docker)","API development (FastAPI/Flask)","Monitoring, drift &amp; retraining"]}
+    ],
+    projects:[
+      {t:"RAG Chatbot over your notes", d:"Q&amp;A app with LangChain + a vector DB + an LLM; ground answers in your own documents."},
+      {t:"Deploy &amp; Monitor a Model", d:"Wrap a model in FastAPI, containerize with Docker, log runs with MLflow, add a basic drift check."}
+    ]
+  }
+];
+
+const COURSES = [
+  {m:"Python Powerhouse", d:"Core language + OOP",
+    free:{t:"freeCodeCamp — Python Full Course", a:"YouTube · 4hr + Kaggle 'Python'", u:"https://www.youtube.com/watch?v=rfscVS0vtbw"},
+    paid:{t:"100 Days of Code: Python Pro Bootcamp", a:"Angela Yu", u:"https://www.udemy.com/course/100-days-of-code/"}},
+  {m:"NumPy &amp; Pandas", d:"Arrays + DataFrames",
+    free:{t:"Kaggle Learn — Pandas (free)", a:"kaggle.com/learn", u:"https://www.kaggle.com/learn/pandas"},
+    paid:{t:"2026 Python Data Analysis &amp; Visualization", a:"covers NumPy/Pandas/plots", u:"https://www.udemy.com/course/python-data-analysis-visualization/"}},
+  {m:"Stats that Matters", d:"Descriptive → inferential",
+    free:{t:"Khan Academy — Statistics &amp; Probability", a:"+ StatQuest on YouTube", u:"https://www.khanacademy.org/math/statistics-probability"},
+    paid:{t:"The Data Science Course: Complete Bootcamp", a:"365 Careers (stats section)", u:"https://www.udemy.com/course/the-data-science-course-complete-data-science-bootcamp/"}},
+  {m:"Data Visualization", d:"Matplotlib + Seaborn",
+    free:{t:"Kaggle Learn — Data Visualization", a:"kaggle.com/learn", u:"https://www.kaggle.com/learn/data-visualization"},
+    paid:{t:"2026 Python Data Analysis &amp; Visualization", a:"deep Seaborn coverage", u:"https://www.udemy.com/course/python-data-analysis-visualization/"}},
+  {m:"SQL", d:"SELECT → procedures",
+    free:{t:"SQLBolt + Kaggle 'Intro/Advanced SQL'", a:"interactive, free", u:"https://sqlbolt.com/"},
+    paid:{t:"SQL &amp; Power BI: Analytics Journey", a:"Data Civilisation", u:"https://www.udemy.com/course/sql-power-bi-your-data-analytics-visualisation-journey/"}},
+  {m:"Excel Intelligence", d:"Formulas → Power Pivot/DAX",
+    free:{t:"Microsoft Excel Training + ExcelIsFun", a:"support.microsoft.com / YouTube", u:"https://support.microsoft.com/en-us/excel"},
+    paid:{t:"Excel from Beginner to Advanced", a:"Kyle Pew (Office Newb)", u:"https://www.udemy.com/course/microsoft-excel-2013-from-beginner-to-advanced-and-beyond/"}},
+  {m:"Power BI Prodigy", d:"Model, DAX, publish",
+    free:{t:"Microsoft Learn — Power BI path", a:"free, official", u:"https://learn.microsoft.com/en-us/training/powerplatform/power-bi"},
+    paid:{t:"13+ Power BI Portfolio Projects (2026)", a:"DAX + SQL, project-based", u:"https://www.udemy.com/courses/search/?q=power%20bi%20portfolio%20projects%20dax%20sql"}},
+  {m:"Machine Learning", d:"Regression → tuning",
+    free:{t:"Kaggle 'Intro + Intermediate ML'", a:"+ Andrew Ng (audit free)", u:"https://www.kaggle.com/learn/intro-to-machine-learning"},
+    paid:{t:"Machine Learning A-Z: AI, Python &amp; R", a:"Kirill E. &amp; Hadelin de P.", u:"https://www.udemy.com/course/machinelearning/"}},
+  {m:"Deep Learning", d:"NNs, CNNs, RNNs",
+    free:{t:"fast.ai — Practical Deep Learning", a:"free, top-tier", u:"https://course.fast.ai/"},
+    paid:{t:"Deep Learning A-Z: Neural Networks", a:"hands-on ANN/CNN/RNN", u:"https://www.udemy.com/course/deeplearning/"}},
+  {m:"Generative AI", d:"LLMs, RAG, agents",
+    free:{t:"DeepLearning.AI short courses + HF LLM course", a:"LangChain, RAG, agents", u:"https://www.deeplearning.ai/short-courses/"},
+    paid:{t:"Data Science &amp; AI Masters 2026: To Gen AI", a:"Satyajit Pattnaik (RAG/LangChain)", u:"https://www.udemy.com/course/data-science-ai-masters-from-python-to-gen-ai/"}},
+  {m:"MLOps &amp; Deployment", d:"Track, serve, monitor",
+    free:{t:"MLOps Zoomcamp + Made With ML", a:"DataTalksClub / madewithml.com", u:"https://madewithml.com/"},
+    paid:{t:"Deployment of Machine Learning Models", a:"Galli &amp; Samiullah", u:"https://www.udemy.com/courses/search/?q=deployment%20of%20machine%20learning%20models"}}
+];
+
+const HACKS = [
+  {n:"Devfolio", tag:"India · flagship", p:"India's biggest hackathon platform — ETHIndia, campus &amp; company hackathons, easy team-up and submission.", u:"https://devfolio.co/hackathons"},
+  {n:"Unstop", tag:"India · student", p:"Huge listing of Indian tech, data &amp; business hackathons plus case comps — many fully online.", u:"https://unstop.com/hackathons"},
+  {n:"MLH", tag:"Student · beginner", p:"Major League Hacking runs sanctioned, beginner-friendly virtual events almost every weekend.", u:"https://mlh.com/seasons"},
+  {n:"Devpost", tag:"Global · AI prizes", p:"Largest global directory — filter for AI/ML challenges with real prize pools and async judging.", u:"https://devpost.com/hackathons"},
+  {n:"Kaggle", tag:"Data · competitions", p:"Not a hackathon per se, but timed data-science competitions with leaderboards — perfect ML practice.", u:"https://www.kaggle.com/competitions"},
+  {n:"OpenHackathons", tag:"AI · HPC · GPU", p:"AI, GPU and scientific-computing hackathons with professional mentoring for all skill levels.", u:"https://www.openhackathons.org/"}
+];
+
+const READY = [
+  "Have a working Python + Jupyter/Colab setup you can spin up in minutes",
+  "Keep a GitHub repo template ready (README, requirements.txt, .gitignore)",
+  "Bookmark 3–4 clean datasets or an API you know how to hit",
+  "Know one deploy path cold: Streamlit share or FastAPI + Docker",
+  "Have a 2-minute demo script — problem, solution, what's next",
+  "Line up a small team (2–4) and split roles: data, model, UI, pitch"
+];
+
+const IDEAS = [
+  {b:"Study-notes RAG assistant", s:"Upload PDFs → ask questions. Uses LLMs, embeddings, a vector DB, and a Streamlit UI."},
+  {b:"Churn / risk predictor + dashboard", s:"Full ML pipeline behind a Power BI or Streamlit report — ties together SQL, ML, and BI."},
+  {b:"Real-time drift monitor", s:"Deploy a model via FastAPI + Docker, log with MLflow, alert on data drift — pure MLOps."},
+  {b:"Multi-agent research helper", s:"LangGraph agents that plan, search, and summarize — showcases the GenAI + agents stack."}
+];
+
+/* ---------------- STATE ---------------- */
+const KEY = "ds_sprint_v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e){ state = {}; }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+function idTopic(d,m,t){ return `d${d}-m${m}-t${t}`; }
+function idProj(d,p){ return `d${d}-p${p}`; }
+
+/* count totals */
+let TOTAL_TOPICS=0, TOTAL_PROJECTS=0;
+DAYS.forEach(day=>{ day.modules.forEach(mod=>TOTAL_TOPICS+=mod.topics.length); TOTAL_PROJECTS+=day.projects.length; });
+const TOTAL = TOTAL_TOPICS + TOTAL_PROJECTS;
+
+/* ---------------- RENDER: DAYS ---------------- */
+const daysEl = document.getElementById("days");
+DAYS.forEach((day,di)=>{
+  const dayN = String(di+1).padStart(2,"0");
+  const titles = day.modules.map(m=>m.name).join('<span class="plus">+</span>');
+  let modsHtml = "";
+  day.modules.forEach((mod,mi)=>{
+    let li = "";
+    mod.topics.forEach((tp,ti)=>{
+      const id = idTopic(di,mi,ti);
+      li += `<li><label class="chk"><input type="checkbox" data-id="${id}" ${state[id]?"checked":""}><span>${tp}</span></label></li>`;
+    });
+    modsHtml += `<div class="mod"><div class="mod-name">${mod.name}</div><ul class="topics">${li}</ul></div>`;
+  });
+  let projHtml = "";
+  day.projects.forEach((pr,pi)=>{
+    const id = idProj(di,pi);
+    projHtml += `<label class="proj ${state[id]?"done":""}" data-proj="${id}">
+      <input type="checkbox" data-id="${id}" ${state[id]?"checked":""}>
+      <div><div class="pt">${pr.t}</div><div class="pd">${pr.d}</div></div></label>`;
+  });
+
+  const card = document.createElement("div");
+  card.className = "day" + (di===0 ? " open":"");
+  card.innerHTML = `
+    <div class="day-head">
+      <div class="day-num">${dayN}</div>
+      <div class="day-meta">
+        <div class="day-theme">Day ${di+1} · ${day.theme}</div>
+        <div class="day-title">${titles}</div>
+      </div>
+      <div class="day-right">
+        <div class="day-ring">
+          <svg width="44" height="44"><circle cx="22" cy="22" r="18" stroke="var(--surface-3)" stroke-width="4" fill="none"/>
+          <circle class="dring" data-day="${di}" cx="22" cy="22" r="18" stroke="var(--peri)" stroke-width="4" fill="none"
+          stroke-linecap="round" stroke-dasharray="113" stroke-dashoffset="113"/></svg>
+          <div class="p" data-dp="${di}">0%</div>
+        </div>
+        <span class="chev">▶</span>
+      </div>
+    </div>
+    <div class="day-body"><div class="day-body-inner">
+      ${modsHtml}
+      <div class="proj-wrap"><div class="proj-label">▸ Two projects to make it stick</div>
+      <div class="projects">${projHtml}</div></div>
+    </div></div>`;
+  daysEl.appendChild(card);
+
+  card.querySelector(".day-head").addEventListener("click",()=>card.classList.toggle("open"));
+});
+
+/* ---------------- RENDER: COURSES ---------------- */
+const cg = document.getElementById("courseGrid");
+COURSES.forEach(c=>{
+  const el=document.createElement("div"); el.className="course";
+  el.innerHTML=`<h3>${c.m}</h3><div class="cd">${c.d}</div>
+    <div class="row">
+      <a class="pill free" href="${c.free.u}" target="_blank" rel="noopener">
+        <span class="k">Free</span><span class="t">${c.free.t}</span><span class="a">${c.free.a}</span></a>
+      <a class="pill paid" href="${c.paid.u}" target="_blank" rel="noopener">
+        <span class="k">Udemy</span><span class="t">${c.paid.t}</span><span class="a">${c.paid.a}</span></a>
+    </div>`;
+  cg.appendChild(el);
+});
+
+/* ---------------- RENDER: HACKATHONS ---------------- */
+const hg=document.getElementById("hkGrid");
+HACKS.forEach(h=>{
+  const el=document.createElement("div"); el.className="hk";
+  el.innerHTML=`<h3>${h.n}</h3><div class="tag">${h.tag}</div><p>${h.p}</p>
+    <a href="${h.u}" target="_blank" rel="noopener">Browse events →</a>`;
+  hg.appendChild(el);
+});
+const rEl=document.getElementById("hkReady");
+READY.forEach((r,i)=>{
+  const id="hk-ready-"+i;
+  rEl.insertAdjacentHTML("beforeend",
+    `<li><label class="chk"><input type="checkbox" data-id="${id}" data-extra="1" ${state[id]?"checked":""}><span>${r}</span></label></li>`);
+});
+const iEl=document.getElementById("hkIdeas");
+IDEAS.forEach(x=>{
+  iEl.insertAdjacentHTML("beforeend",`<div class="idea"><b>${x.b}</b><span>${x.s}</span></div>`);
+});
+
+/* ---------------- PROGRESS ---------------- */
+function setRing(circle, pctEl, pct, circ){
+  circle.style.strokeDashoffset = circ - (circ*pct/100);
+  if(pctEl) pctEl.textContent = Math.round(pct)+"%";
+}
+function refresh(){
+  let doneTopics=0, doneProjects=0;
+  DAYS.forEach((day,di)=>{
+    day.modules.forEach((mod,mi)=>mod.topics.forEach((_,ti)=>{ if(state[idTopic(di,mi,ti)]) doneTopics++; }));
+    day.projects.forEach((_,pi)=>{ if(state[idProj(di,pi)]) doneProjects++; });
+    // per-day ring
+    let dTot=0,dDone=0;
+    day.modules.forEach((mod,mi)=>mod.topics.forEach((_,ti)=>{dTot++; if(state[idTopic(di,mi,ti)])dDone++;}));
+    day.projects.forEach((_,pi)=>{dTot++; if(state[idProj(di,pi)])dDone++;});
+    const ring=document.querySelector(`.dring[data-day="${di}"]`);
+    const lbl=document.querySelector(`.p[data-dp="${di}"]`);
+    const pct = dTot? (dDone/dTot*100):0;
+    setRing(ring,lbl,pct,113);
+    ring.style.stroke = pct>=100? "var(--good)" : "var(--peri)";
+  });
+  const totalDone = doneTopics + doneProjects;
+  const pct = TOTAL? (totalDone/TOTAL*100):0;
+  setRing(document.getElementById("mainRing"), document.getElementById("mainPct"), pct, 201);
+  document.getElementById("statTopics").textContent = `${doneTopics}/${TOTAL_TOPICS}`;
+  document.getElementById("statProjects").textContent = `${doneProjects}/${TOTAL_PROJECTS}`;
+}
+
+document.addEventListener("change", e=>{
+  const cb = e.target;
+  if(cb.matches('input[type="checkbox"][data-id]')){
+    const id = cb.dataset.id;
+    if(cb.checked) state[id]=true; else delete state[id];
+    save();
+    const projLabel = cb.closest(".proj");
+    if(projLabel) projLabel.classList.toggle("done", cb.checked);
+    refresh();
+  }
+});
+
+/* ---------------- TABS ---------------- */
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    document.getElementById(t.dataset.tab).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+
+/* ---------------- RESET ---------------- */
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  if(confirm("Clear all checked topics and projects? This can't be undone.")){
+    state={}; save();
+    document.querySelectorAll('input[type="checkbox"]').forEach(c=>c.checked=false);
+    document.querySelectorAll(".proj").forEach(p=>p.classList.remove("done"));
+    refresh();
+  }
+});
+
+refresh();
+</script>
+</body>
+</html>
